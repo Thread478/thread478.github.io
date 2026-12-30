@@ -1,0 +1,51 @@
+---
+import { ui, type CollectionKey, type Locale } from '../config/site';
+import { formatDate, type WritingEntry } from '../utils/content';
+import { localePath } from '../utils/paths';
+
+interface Props {
+  collection: CollectionKey;
+  items: WritingEntry[];
+  lang: Locale;
+  limit?: number;
+}
+
+const { collection, items, lang, limit = 5 } = Astro.props;
+const t = ui[lang];
+const sectionText = t.sections[collection];
+const previewItems = items.slice(0, limit);
+---
+
+<section class="section-block">
+  <div class="section-header">
+    <h2 class="section-title">{sectionText.title}</h2>
+    <a class="section-more" href={localePath(lang, `/${collection}/`)}>
+      {t.common.viewAll} &rarr;
+    </a>
+  </div>
+
+  {
+    previewItems.length === 0 ? (
+      <p class="empty-line">{sectionText.empty}</p>
+    ) : (
+      <ul class="entry-table">
+        {previewItems.map((item) => (
+          <li class="entry-row">
+            <time class="entry-date" datetime={item.entry.data.date.toISOString()}>
+              {formatDate(item.entry.data.date, 'full')}
+            </time>
+            <a
+              class="entry-link"
+              href={localePath(lang, `/${collection}/${item.slug}/`)}
+            >
+              {item.entry.data.title}
+            </a>
+            {item.entry.data.tags.length > 0 && (
+              <span class="entry-tag">{item.entry.data.tags[0]}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>

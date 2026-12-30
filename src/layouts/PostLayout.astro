@@ -1,0 +1,86 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import SidebarToc from '../components/SidebarToc.astro';
+import { ui, type CollectionKey, type Locale } from '../config/site';
+import { formatDate, getPublishedEntries, type WritingEntry } from '../utils/content';
+import { localePath } from '../utils/paths';
+
+interface Props {
+  item: WritingEntry;
+  lang: Locale;
+  collection: CollectionKey;
+  alternatePath: string;
+  headings?: MarkdownHeading[];
+}
+
+const {
+  item,
+  lang,
+  collection,
+  alternatePath,
+  headings = [],
+} = Astro.props;
+
+const { title, description, date, updatedDate } = item.entry.data;
+const t = ui[lang];
+const siblingItems = await getPublishedEntries(collection, lang);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  alternatePath={alternatePath}
+  sectionLabel={t.sections[collection].title}
+  sectionHref={localePath(lang, `/${collection}/`)}
+  pageKind="reading"
+>
+  <div class="reading-grid">
+    <SidebarToc
+      lang={lang}
+      activeSection={collection}
+      headings={headings}
+      siblingItems={siblingItems}
+      currentSlug={item.slug}
+    />
+
+    <article class="content-pane">
+      <header class="post-header">
+        <h1 class="post-title">{title}</h1>
+        <div class="post-meta-bar">
+          <time class="entry-date" datetime={date.toISOString()}>
+            {formatDate(date, 'full')}
+          </time>
+          {
+            updatedDate && (
+              <span class="entry-date">
+                ({t.common.updatedAt} {formatDate(updatedDate, 'full')})
+              </span>
+            )
+          }
+        </div>
+      </header>
+
+      {
+        tocHeadings.length > 0 && (
+          <details class="mobile-toc">
+            <summary>{t.toc.onThisPage}</summary>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class:list={[{ 'is-sub': h.depth === 3 }]}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )
+      }
+
+      <div class="prose">
+        <slot />
+      </div>
+    </article>
+  </div>
+</BaseLayout>

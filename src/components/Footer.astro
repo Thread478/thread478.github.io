@@ -1,0 +1,33 @@
+---
+import { siteConfig, type Locale } from '../config/site';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const profile = siteConfig.profile[lang];
+const year = new Date().getFullYear();
+const socials = siteConfig.socials.filter((item) => Boolean(item.href));
+---
+
+<footer class="site-footer">
+  <div class="footer-frame">
+    <span>&copy; {year} {profile.name}</span>
+    {
+      socials.length > 0 && (
+        <div class="footer-links">
+          {socials.map((item) => (
+            <a
+              href={item.href}
+              target={item.href.startsWith('http') ? '_blank' : undefined}
+              rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</footer>

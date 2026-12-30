@@ -1,0 +1,150 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { ui, type CollectionKey, type Locale } from '../config/site';
+import type { WritingEntry } from '../utils/content';
+import { localePath } from '../utils/paths';
+
+interface Props {
+  lang: Locale;
+  activeSection: CollectionKey | 'about';
+  headings?: MarkdownHeading[];
+  siblingItems?: WritingEntry[];
+  currentSlug?: string;
+}
+
+const {
+  lang,
+  activeSection,
+  headings = [],
+  siblingItems = [],
+  currentSlug,
+} = Astro.props;
+
+const t = ui[lang];
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const sectionLinks: { key: CollectionKey; label: string; href: string }[] = [
+  { key: 'notes', label: t.nav.notes, href: localePath(lang, '/notes/') },
+  { key: 'essays', label: t.nav.essays, href: localePath(lang, '/essays/') },
+];
+---
+
+<aside class="toc-rail" aria-label="Table of Contents">
+  <div class="toc-sticky">
+    <a class="toc-home-link" href={localePath(lang, '/')}>
+      &larr; {t.toc.backHome}
+    </a>
+
+    {
+      tocHeadings.length > 0 && (
+        <div class="toc-group">
+          <h2 class="toc-heading">{t.toc.onThisPage}</h2>
+          <ul class="toc-list" data-toc-list>
+            {tocHeadings.map((h) => (
+              <li class:list={['toc-item', { 'toc-item--sub': h.depth === 3 }]}>
+                <a class="toc-link" data-toc-link href={`#${h.slug}`}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      siblingItems.length > 0 && activeSection !== 'about' && (
+        <div class="toc-group">
+          <h2 class="toc-heading">{t.toc.sectionEntries}</h2>
+          <ul class="toc-list">
+            {siblingItems.map((entryItem) => (
+              <li class="toc-item">
+                <a
+                  class:list={[
+                    'toc-link',
+                    { 'is-active': entryItem.slug === currentSlug },
+                  ]}
+                  href={localePath(lang, `/${activeSection}/${entryItem.slug}/`)}
+                >
+                  {entryItem.entry.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    <div class="toc-group">
+      <h2 class="toc-heading">{t.toc.sectionsNav}</h2>
+      <ul class="toc-sections">
+        {
+          sectionLinks.map((sec) => (
+            <li>
+              <a
+                class:list={[
+                  'toc-sec-link',
+                  { 'is-active': sec.key === activeSection },
+                ]}
+                href={sec.href}
+              >
+                {sec.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    var links = Array.prototype.slice.call(
+      document.querySelectorAll('[data-toc-link]')
+    );
+    if (!links.length || !('IntersectionObserver' in window)) return;
+
+    var idToLink = {};
+    var targets = [];
+
+    links.forEach(function (link) {
+      var hash = link.getAttribute('href');
+      if (!hash || hash.charAt(0) !== '#') return;
+      var id = decodeURIComponent(hash.slice(1));
+      var el = document.getElementById(id);
+      if (el) {
+        idToLink[id] = link;
+        targets.push(el);
+      }
+    });
+
+    if (!targets.length) return;
+
+    function setActive(id) {
+      links.forEach(function (l) {
+        l.classList.remove('is-active');
+      });
+      if (idToLink[id]) {
+        idToLink[id].classList.add('is-active');
+      }
+    }
+
+    setActive(targets[0].id);
+
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            setActive(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-80px 0px -68% 0px', threshold: 0 }
+    );
+
+    targets.forEach(function (t) {
+      observer.observe(t);
+    });
+  })();
+</script>

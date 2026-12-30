@@ -1,0 +1,132 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/source-serif-4';
+import '@fontsource-variable/jetbrains-mono';
+import 'katex/dist/katex.min.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig, type Locale } from '../config/site';
+import { withBase } from '../utils/paths';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: Locale;
+  alternatePath?: string;
+  sectionLabel?: string;
+  sectionHref?: string;
+  pageKind?: 'home' | 'list' | 'reading';
+}
+
+const {
+  title,
+  description,
+  lang = 'zh',
+  alternatePath,
+  sectionLabel,
+  sectionHref,
+  pageKind = 'home',
+} = Astro.props;
+
+const profile = siteConfig.profile[lang];
+const pageTitle = title ? `${title} — ${profile.name}` : profile.name;
+const pageDescription = description || profile.bio;
+const htmlLang = lang === 'zh' ? 'zh-CN' : 'en';
+const bgDarkUrl = withBase('/bg.jpg');
+const bgLightUrl = withBase('/bg-light.png?v=2');
+const faviconUrl = withBase('/favicon.png?v=2');
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="darkreader-lock" />
+    <meta name="color-scheme" content="light dark" />
+    <style is:inline>
+      html {
+        background-color: #faf9f5;
+        color: #18191c;
+        color-scheme: light;
+      }
+      html[data-theme='dark'] {
+        background-color: #0d1015;
+        color: #eceae4;
+        color-scheme: dark;
+      }
+    </style>
+    <script is:inline>
+      (function () {
+        var STORAGE_KEY = 'site-theme';
+        function resolveTheme() {
+          try {
+            var saved =
+              localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+            if (saved === 'dark' || saved === 'light') return saved;
+          } catch (e) {}
+          return window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+        }
+        function applyTheme(theme) {
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.style.colorScheme = theme;
+        }
+        applyTheme(resolveTheme());
+
+        window.addEventListener('pageshow', function () {
+          applyTheme(resolveTheme());
+        });
+        window.addEventListener('storage', function (e) {
+          if (!e.key || e.key === STORAGE_KEY) {
+            applyTheme(resolveTheme());
+          }
+        });
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400..600;1,400..600&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/png" href={faviconUrl} />
+    <link rel="apple-touch-icon" href={faviconUrl} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:image" content={faviconUrl} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body data-page-kind={pageKind}>
+    <div class="bg-canvas" aria-hidden="true">
+      <div class="bg-dark-layer">
+        <img class="bg-ambient-img" src={bgDarkUrl} alt="" decoding="async" />
+        <img class="bg-dark-img" src={bgDarkUrl} alt="" decoding="async" />
+        <div class="bg-veil"></div>
+      </div>
+
+      <div class="bg-light-layer">
+        <img class="bg-light-img" src={bgLightUrl} alt="" decoding="async" />
+      </div>
+    </div>
+
+    <Header
+      lang={lang}
+      alternatePath={alternatePath}
+      sectionLabel={sectionLabel}
+      sectionHref={sectionHref}
+    />
+    <main class="page-main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

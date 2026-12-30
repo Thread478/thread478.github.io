@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../PostList.astro';
+import { ui, type CollectionKey, type Locale } from '../../config/site';
+import { getPublishedEntries } from '../../utils/content';
+import { localePath } from '../../utils/paths';
+
+interface Props {
+  lang: Locale;
+  collection: CollectionKey;
+}
+
+const { lang, collection } = Astro.props;
+const t = ui[lang];
+const sectionText = t.sections[collection];
+const items = await getPublishedEntries(collection, lang);
+
+const otherSection = collection === 'notes' ? 'essays' : 'notes';
+---
+
+<BaseLayout
+  title={sectionText.title}
+  lang={lang}
+  sectionLabel={sectionText.title}
+  pageKind="list"
+>
+  <div class="left-column list-column">
+    <div class="list-top-nav">
+      <a class="inline-back-link" href={localePath(lang, '/')}>
+        &larr; {t.toc.backHome}
+      </a>
+      <span class="inline-nav-sep">·</span>
+      <a class="inline-back-link" href={localePath(lang, `/${otherSection}/`)}>
+        {t.sections[otherSection].title} &rarr;
+      </a>
+    </div>
+
+    <header class="page-header">
+      <h1 class="page-title">{sectionText.title}</h1>
+    </header>
+
+    <PostList items={items} lang={lang} collection={collection} />
+  </div>
+</BaseLayout>

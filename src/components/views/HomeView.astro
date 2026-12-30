@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { siteConfig, ui, type Locale } from '../../config/site';
+import { formatDate, getPublishedEntries } from '../../utils/content';
+import { localePath, withBase } from '../../utils/paths';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const profile = siteConfig.profile[lang];
+const t = ui[lang];
+
+const markdownPapers = await getPublishedEntries('articles', lang);
+const configuredPapers = siteConfig.papers;
+const hasPapers = configuredPapers.length > 0 || markdownPapers.length > 0;
+
+const textPortals = [
+  {
+    title: t.portals.notes.title,
+    href: localePath(lang, '/notes/'),
+  },
+  {
+    title: t.portals.essays.title,
+    href: localePath(lang, '/essays/'),
+  },
+];
+
+const resolveAssetHref = (href: string) =>
+  href.startsWith('http') ? href : withBase(href);
+---
+
+<BaseLayout lang={lang} pageKind="home">
+  <div class="left-column home-column">
+    <section class="home-intro">
+      <h1 class="home-title">{profile.name}</h1>
+      <p class="home-bio">{profile.bio}</p>
+    </section>
+
+    <section class="papers-block" aria-labelledby="papers-heading">
+      <div class="papers-head">
+        <h2 id="papers-heading" class="papers-title">{t.papers.title}</h2>
+      </div>
+
+      {
+        !hasPapers ? (
+          <p class="papers-empty">{t.papers.empty}</p>
+        ) : (
+          <ol class="papers-list">
+            {configuredPapers.map((paper) => (
+              <li class="paper-item">
+                <div class="paper-title-line">
+                  {paper.url ? (
+                    <a
+                      class="paper-link"
+                      href={resolveAssetHref(paper.url)}
+                      target={paper.url.startsWith('http') ? '_blank' : undefined}
+                      rel={paper.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    >
+                      {paper.title}
+                    </a>
+                  ) : (
+                    <span class="paper-title">{paper.title}</span>
+                  )}
+                  <span class="paper-badges">
+                    {paper.arxiv && (
+                      <a
+                        class="paper-badge"
+                        href={paper.arxiv}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        [arXiv]
+                      </a>
+                    )}
+                    {paper.pdf && (
+                      <a
+                        class="paper-badge"
+                        href={resolveAssetHref(paper.pdf)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        [PDF]
+                      </a>
+                    )}
+                  </span>
+                </div>
+                {paper.meta && <p class="paper-meta">{paper.meta}</p>}
+              </li>
+            ))}
+
+            {markdownPapers.map((item) => (
+              <li class="paper-item">
+                <div class="paper-title-line">
+                  <a
+                    class="paper-link"
+                    href={localePath(lang, `/articles/${item.slug}/`)}
+                  >
+                    {item.entry.data.title}
+                  </a>
+                  <span class="paper-date">
+                    {formatDate(item.entry.data.date, 'full')}
+                  </span>
+                </div>
+                {item.entry.data.description && (
+                  <p class="paper-meta">{item.entry.data.description}</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </section>
+
+    <nav class="text-portals" aria-label="Writing Sections">
+      {
+        textPortals.map((item) => (
+          <a class="text-portal-link" href={item.href}>
+            <span class="portal-word">{item.title}</span>
+            <span class="portal-glide" aria-hidden="true">&rarr;</span>
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</BaseLayout>

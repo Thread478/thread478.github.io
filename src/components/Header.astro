@@ -1,0 +1,159 @@
+---
+import { siteConfig, ui, type Locale } from '../config/site';
+import { getSwitchLocaleHref, localePath } from '../utils/paths';
+
+interface Props {
+  lang: Locale;
+  alternatePath?: string;
+  sectionLabel?: string;
+  sectionHref?: string;
+}
+
+const { lang, alternatePath, sectionLabel, sectionHref } = Astro.props;
+const t = ui[lang];
+const profile = siteConfig.profile[lang];
+const switchHref = getSwitchLocaleHref(lang, Astro.url.pathname, alternatePath);
+---
+
+<header class="site-header">
+  <div class="header-frame">
+    <div class="brand-breadcrumb">
+      <a class="brand-link" href={localePath(lang, '/')}>{profile.name}</a>
+      {
+        sectionLabel && (
+          <>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            {sectionHref ? (
+              <a class="crumb-link" href={sectionHref}>
+                {sectionLabel}
+              </a>
+            ) : (
+              <span class="crumb-current">{sectionLabel}</span>
+            )}
+          </>
+        )
+      }
+    </div>
+
+    <div class="header-controls">
+      <div class="lang-switch" role="group" aria-label="Language">
+        {
+          lang === 'zh' ? (
+            <>
+              <span class="lang-opt is-current" aria-current="true">
+                中
+              </span>
+              <span class="lang-divider" aria-hidden="true">
+                /
+              </span>
+              <a
+                class="lang-opt lang-link"
+                href={switchHref}
+                hreflang="en"
+                title={t.common.switchLangTitle}
+              >
+                EN
+              </a>
+            </>
+          ) : (
+            <>
+              <a
+                class="lang-opt lang-link"
+                href={switchHref}
+                hreflang="zh-CN"
+                title={t.common.switchLangTitle}
+              >
+                中
+              </a>
+              <span class="lang-divider" aria-hidden="true">
+                /
+              </span>
+              <span class="lang-opt is-current" aria-current="true">
+                EN
+              </span>
+            </>
+          )
+        }
+      </div>
+
+      <button
+        class="theme-btn"
+        type="button"
+        data-theme-toggle
+        title={t.common.toggleThemeTitle}
+        aria-label={t.common.toggleThemeTitle}
+      >
+        <svg
+          class="theme-icon theme-icon-sun"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2"></path>
+          <path d="M12 20v2"></path>
+          <path d="m4.93 4.93 1.41 1.41"></path>
+          <path d="m17.66 17.66 1.41 1.41"></path>
+          <path d="M2 12h2"></path>
+          <path d="M20 12h2"></path>
+          <path d="m6.34 17.66-1.41 1.41"></path>
+          <path d="m19.07 4.93-1.41 1.41"></path>
+        </svg>
+        <svg
+          class="theme-icon theme-icon-moon"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var STORAGE_KEY = 'site-theme';
+    var timer = null;
+    var buttons = document.querySelectorAll('[data-theme-toggle]');
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var root = document.documentElement;
+        var current = root.getAttribute('data-theme');
+        var next = current === 'dark' ? 'light' : 'dark';
+
+        root.classList.add('theme-anim');
+        root.setAttribute('data-theme', next);
+        root.style.colorScheme = next;
+
+        try {
+          localStorage.setItem(STORAGE_KEY, next);
+        } catch (err) {}
+        try {
+          sessionStorage.setItem(STORAGE_KEY, next);
+        } catch (err) {}
+
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          root.classList.remove('theme-anim');
+        }, 220);
+      });
+    });
+  })();
+</script>

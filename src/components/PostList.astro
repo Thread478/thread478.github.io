@@ -1,0 +1,54 @@
+---
+import { ui, type CollectionKey, type Locale } from '../config/site';
+import { formatDate, type WritingEntry } from '../utils/content';
+import { localePath } from '../utils/paths';
+
+interface Props {
+  items: WritingEntry[];
+  lang: Locale;
+  collection: CollectionKey;
+}
+
+const { items, lang, collection } = Astro.props;
+const sectionText = ui[lang].sections[collection];
+
+const groupedByYear = items.reduce<Record<string, WritingEntry[]>>((acc, item) => {
+  const year = String(item.entry.data.date.getFullYear());
+  if (!acc[year]) acc[year] = [];
+  acc[year].push(item);
+  return acc;
+}, {});
+
+const sortedYears = Object.keys(groupedByYear).sort((a, b) => Number(b) - Number(a));
+---
+
+{
+  items.length === 0 ? (
+    <p class="empty-line">{sectionText.empty}</p>
+  ) : (
+    <div class="archive-groups">
+      {sortedYears.map((year) => (
+        <section class="year-group">
+          <h2 class="year-heading">{year}</h2>
+          <ul class="entry-table">
+            {groupedByYear[year].map((item) => (
+              <li class="entry-row">
+                <time class="entry-date" datetime={item.entry.data.date.toISOString()}>
+                  {formatDate(item.entry.data.date, 'monthDay')}
+                </time>
+                <div class="entry-body">
+                  <a
+                    class="entry-link"
+                    href={localePath(lang, `/${collection}/${item.slug}/`)}
+                  >
+                    {item.entry.data.title}
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}

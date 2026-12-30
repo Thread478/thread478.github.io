@@ -1,0 +1,31 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../../../layouts/PostLayout.astro';
+import { getAlternatePostPath, getPublishedEntries } from '../../../utils/content';
+
+export async function getStaticPaths() {
+  const items = await getPublishedEntries('notes', 'en');
+  return Promise.all(
+    items.map(async (item) => ({
+      params: { slug: item.slug },
+      props: {
+        item,
+        alternatePath: await getAlternatePostPath('notes', 'en', item.slug),
+      },
+    }))
+  );
+}
+
+const { item, alternatePath } = Astro.props;
+const { Content, headings } = await render(item.entry);
+---
+
+<PostLayout
+  item={item}
+  lang="en"
+  collection="notes"
+  alternatePath={alternatePath}
+  headings={headings}
+>
+  <Content />
+</PostLayout>

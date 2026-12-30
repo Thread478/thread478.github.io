@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ui } from '../config/site';
+import { withBase } from '../utils/paths';
+---
+
+<BaseLayout title="404" lang="zh" alternatePath="/" pageKind="list">
+  <div class="left-column list-column">
+    <header class="page-header">
+      <h1 class="page-title">404</h1>
+      <p class="page-subtitle">
+        {ui.zh.common.notFoundDesc} / {ui.en.common.notFoundDesc}
+      </p>
+    </header>
+    <p>
+      <a class="toc-home-link" href={withBase('/')}>
+        &larr; {ui.zh.common.backHome}
+      </a>
+    </p>
+  </div>
+</BaseLayout>
