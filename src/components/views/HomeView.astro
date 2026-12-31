@@ -35,7 +35,10 @@ const resolveAssetHref = (href: string) =>
   <div class="left-column home-column">
     <section class="home-intro">
       <h1 class="home-title">{profile.name}</h1>
-      <p class="home-bio">{profile.bio}</p>
+      <p class="home-bio">{profile.bio1}</p>
+      <p class="home-bio">
+        {profile.bio2Prefix}<a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>{profile.bio2Suffix}
+      </p>
     </section>
 
     <section class="papers-block" aria-labelledby="papers-heading">
@@ -123,5 +126,21 @@ const resolveAssetHref = (href: string) =>
         ))
       }
     </nav>
+
+    <section class="home-section home-section--edu" aria-labelledby="education-heading">
+      <div class="home-sec-head">
+        <h2 id="education-heading" class="home-sec-title">{t.home.educationTitle}</h2>
+      </div>
+      <ul class="edu-list">
+        {
+          profile.education.map((edu) => (
+            <li class="edu-item">
+              <span class="edu-period">{edu.period}</span>
+              <span class="edu-detail">{edu.detail}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
   </div>
 </BaseLayout>

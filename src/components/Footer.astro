@@ -14,7 +14,7 @@ const socials = siteConfig.socials.filter((item) => Boolean(item.href));
 
 <footer class="site-footer">
   <div class="footer-frame">
-    <span>&copy; {year} {profile.name}</span>
+    <span>&copy; {year} {siteConfig.handle}</span>
     <div class="footer-links">
       {
         socials.map((item) => (

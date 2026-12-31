@@ -1,5 +1,5 @@
 ---
-title: "An Investigation into the Proof of the Weil Conjectures for Curves"
+title: "The Weil Conjectures for Curves"
 date: 2026-06-01
 draft: false
 ---

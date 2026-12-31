@@ -18,7 +18,7 @@ const switchHref = getSwitchLocaleHref(lang, Astro.url.pathname, alternatePath);
 <header class="site-header">
   <div class="header-frame">
     <div class="brand-breadcrumb">
-      <a class="brand-link" href={localePath(lang, '/')}>{profile.name}</a>
+      <a class="brand-link" href={localePath(lang, '/')}>{siteConfig.handle}</a>
       {
         sectionLabel && (
           <>

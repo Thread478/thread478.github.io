@@ -1,5 +1,5 @@
 ---
-title: "曲线上 Weil 猜想的证明探究"
+title: "曲线上的Weil猜想"
 date: 2026-06-01
 draft: false
 ---

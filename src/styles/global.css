@@ -371,14 +371,14 @@ html[data-theme='dark'] .theme-icon-moon {
 }
 
 .home-intro {
-  margin-bottom: 2.75rem;
+  margin-bottom: 2.5rem;
 }
 
 .home-title {
   font-family: var(--font-editorial);
   font-size: clamp(2rem, 3.2vw, 2.5rem);
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
   line-height: 1.2;
   margin: 0 0 1rem;
 }
@@ -392,14 +392,89 @@ html[data-theme='dark'] .theme-icon-moon {
   letter-spacing: 0.015em;
 }
 
+.home-bio + .home-bio {
+  margin-top: 0.45rem;
+}
+
+.home-bio a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--border);
+  transition: text-decoration-color 0.15s ease, opacity 0.15s ease;
+}
+
+.home-bio a:hover {
+  text-decoration-color: var(--accent);
+  opacity: 0.88;
+}
+
 html[lang='en'] .home-bio {
-  font-size: 1.13rem;
-  line-height: 1.78;
+  font-size: 1.12rem;
+  line-height: 1.76;
+}
+
+/* Academic Homepage Sections (Education) */
+.home-section {
+  margin-bottom: 2.35rem;
+}
+
+.home-section--edu {
+  margin-top: 2.45rem;
+  margin-bottom: 0;
+}
+
+.home-sec-head {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.38rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.home-sec-title {
+  font-family: var(--font-editorial);
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+.edu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.edu-item {
+  display: grid;
+  grid-template-columns: 7.8rem minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 1rem;
+  font-family: var(--font-editorial);
+  line-height: 1.68;
+}
+
+.edu-period {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.edu-detail {
+  font-size: 1rem;
+  color: var(--text-secondary);
 }
 
 /* Articles Block (Above Notes & Essays links) */
 .papers-block {
-  margin-bottom: 2.6rem;
+  margin-bottom: 2.25rem;
 }
 
 .papers-head {
@@ -1165,6 +1240,21 @@ html[lang='en'] .katex {
   padding: 0.35em 0;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.katex-display::-webkit-scrollbar {
+  height: 5px;
+}
+
+.katex-display::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.katex-display::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 999px;
 }
 
 /* Shiki Dual Theme Switch */
@@ -1251,5 +1341,52 @@ html[data-theme='dark'] .astro-code span {
   .entry-row {
     grid-template-columns: 1fr;
     row-gap: 0.15rem;
+  }
+
+  .edu-item {
+    grid-template-columns: 1fr;
+    row-gap: 0.08rem;
+  }
+}
+
+/* Clean Academic Print / PDF Export */
+@media print {
+  .bg-canvas,
+  .site-header,
+  .toc-rail,
+  .back-to-top,
+  .mobile-toc,
+  .list-top-nav {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  main.page-main {
+    padding: 0 !important;
+  }
+
+  .left-column,
+  .reading-grid {
+    display: block !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .prose blockquote,
+  .prose details {
+    background: #f8f8f8 !important;
+    border-color: #333333 !important;
+    break-inside: avoid;
+  }
+
+  .site-footer {
+    border-top-color: #cccccc !important;
+    color: #444444 !important;
   }
 }
