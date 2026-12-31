@@ -65,7 +65,6 @@ export const ui = {
       notes: '笔记',
       articles: '文章',
       essays: '散文',
-      about: '关于',
     },
     home: {
       educationTitle: '教育经历',
@@ -117,7 +116,6 @@ export const ui = {
       notes: 'Notes',
       articles: 'Articles',
       essays: 'Essays',
-      about: 'About',
     },
     home: {
       educationTitle: 'Education',

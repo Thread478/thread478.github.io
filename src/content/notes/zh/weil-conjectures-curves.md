@@ -1,6 +1,7 @@
 ---
 title: "曲线上的Weil猜想"
 date: 2026-06-01
+pdf: "/notes/weil-conjectures-curves-zh.pdf"
 draft: false
 ---
 

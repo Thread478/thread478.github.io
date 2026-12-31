@@ -14,18 +14,6 @@ const writingSchema = z.object({
   draft: z.boolean().default(false),
 });
 
-const about = defineCollection({
-  loader: glob({
-    pattern: '**/*.md',
-    base: './src/content/about',
-    generateId: normalizeEntryId,
-  }),
-  schema: z.object({
-    title: z.string(),
-    subtitle: z.string().optional(),
-  }),
-});
-
 const essays = defineCollection({
   loader: glob({
     pattern: '**/*.md',
@@ -54,7 +42,6 @@ const articles = defineCollection({
 });
 
 export const collections = {
-  about,
   essays,
   notes,
   articles,

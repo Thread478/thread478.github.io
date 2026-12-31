@@ -1,6 +1,7 @@
 ---
 title: "仿射概形的导出范畴"
 date: 2026-12-31
+pdf: "/notes/derived-categories-affine-schemes-zh.pdf"
 draft: false
 ---
 

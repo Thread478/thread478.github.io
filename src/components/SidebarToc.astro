@@ -6,7 +6,7 @@ import { localePath } from '../utils/paths';
 
 interface Props {
   lang: Locale;
-  activeSection: CollectionKey | 'about';
+  activeSection: CollectionKey;
   headings?: MarkdownHeading[];
   siblingItems?: WritingEntry[];
   currentSlug?: string;
@@ -53,7 +53,7 @@ const sectionLinks: { key: CollectionKey; label: string; href: string }[] = [
     }
 
     {
-      siblingItems.length > 0 && activeSection !== 'about' && (
+      siblingItems.length > 0 && (
         <div class="toc-group">
           <h2 class="toc-heading">{t.toc.sectionEntries}</h2>
           <ul class="toc-list">

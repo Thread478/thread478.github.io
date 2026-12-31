@@ -1,6 +1,7 @@
 ---
 title: "The Weil Conjectures for Curves"
 date: 2026-06-01
+pdf: "/notes/weil-conjectures-curves-en.pdf"
 draft: false
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: "Derived Categories of Affine Schemes"
 date: 2026-12-31
+pdf: "/notes/derived-categories-affine-schemes-en.pdf"
 draft: false
 ---
 

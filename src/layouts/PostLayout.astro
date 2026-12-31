@@ -97,6 +97,13 @@ const pdfHref = pdf ? (pdf.startsWith('http') ? pdf : withBase(pdf)) : null;
     </article>
   </div>
 
+  <div
+    class="math-ref-popover"
+    data-math-ref-popover
+    role="tooltip"
+    aria-hidden="true"
+  ></div>
+
   <button
     class="back-to-top"
     type="button"
@@ -110,19 +117,174 @@ const pdfHref = pdf ? (pdf.startsWith('http') ? pdf : withBase(pdf)) : null;
   <script is:inline>
     (function () {
       var btn = document.querySelector('[data-back-to-top]');
-      if (!btn) return;
-      function update() {
-        if (window.scrollY > 480) {
-          btn.classList.add('is-visible');
-        } else {
-          btn.classList.remove('is-visible');
+      if (btn) {
+        function update() {
+          if (window.scrollY > 480) {
+            btn.classList.add('is-visible');
+          } else {
+            btn.classList.remove('is-visible');
+          }
+        }
+        window.addEventListener('scroll', update, { passive: true });
+        btn.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        update();
+      }
+
+      var popover = document.querySelector('[data-math-ref-popover]');
+      var refs = Array.prototype.slice.call(
+        document.querySelectorAll('.prose a.math-ref[href^="#ref-"]')
+      );
+      if (!popover || !refs.length) return;
+
+      var canHover =
+        window.matchMedia && window.matchMedia('(hover: hover)').matches;
+      var showTimer = null;
+      var hideTimer = null;
+      var pointerInPopover = false;
+      var activeLink = null;
+
+      function clearTimers() {
+        if (showTimer) {
+          clearTimeout(showTimer);
+          showTimer = null;
+        }
+        if (hideTimer) {
+          clearTimeout(hideTimer);
+          hideTimer = null;
         }
       }
-      window.addEventListener('scroll', update, { passive: true });
-      btn.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      function hidePopover() {
+        clearTimers();
+        popover.classList.remove('is-visible');
+        popover.setAttribute('aria-hidden', 'true');
+        activeLink = null;
+      }
+
+      function scheduleHide() {
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(function () {
+          if (!pointerInPopover) hidePopover();
+        }, 160);
+      }
+
+      function positionPopover(link) {
+        var margin = 12;
+        var gap = 8;
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var rect = link.getBoundingClientRect();
+        var popW = popover.offsetWidth;
+        var popH = popover.offsetHeight;
+
+        var left = rect.left;
+        if (left + popW > vw - margin) {
+          left = vw - popW - margin;
+        }
+        if (left < margin) left = margin;
+
+        var top = rect.bottom + gap;
+        if (top + popH > vh - margin && rect.top - popH - gap >= margin) {
+          top = rect.top - popH - gap;
+        } else if (top + popH > vh - margin) {
+          top = Math.max(margin, vh - popH - margin);
+        }
+
+        popover.style.left = Math.round(left) + 'px';
+        popover.style.top = Math.round(top) + 'px';
+      }
+
+      function showPopover(link) {
+        var href = link.getAttribute('href');
+        if (!href || href.charAt(0) !== '#') return;
+        var id = decodeURIComponent(href.slice(1));
+        var target = document.getElementById(id);
+        if (!target) return;
+
+        var clone = target.cloneNode(true);
+        if (clone.removeAttribute) clone.removeAttribute('id');
+        var withIds = clone.querySelectorAll('[id]');
+        for (var i = 0; i < withIds.length; i++) {
+          withIds[i].removeAttribute('id');
+        }
+
+        popover.innerHTML = clone.innerHTML;
+        popover.scrollTop = 0;
+        activeLink = link;
+
+        // Measure after content is placed, then reveal smoothly.
+        popover.style.visibility = 'hidden';
+        popover.classList.add('is-visible');
+        positionPopover(link);
+        popover.style.visibility = '';
+        popover.setAttribute('aria-hidden', 'false');
+      }
+
+      refs.forEach(function (link) {
+        if (canHover) {
+          link.addEventListener('mouseenter', function () {
+            if (hideTimer) {
+              clearTimeout(hideTimer);
+              hideTimer = null;
+            }
+            if (showTimer) clearTimeout(showTimer);
+            showTimer = setTimeout(function () {
+              showPopover(link);
+            }, 120);
+          });
+          link.addEventListener('mouseleave', function () {
+            if (showTimer) {
+              clearTimeout(showTimer);
+              showTimer = null;
+            }
+            scheduleHide();
+          });
+        }
+
+        link.addEventListener('focus', function () {
+          clearTimers();
+          showPopover(link);
+        });
+        link.addEventListener('blur', function () {
+          scheduleHide();
+        });
+        link.addEventListener('click', function () {
+          hidePopover();
+        });
       });
-      update();
+
+      popover.addEventListener('mouseenter', function () {
+        pointerInPopover = true;
+        if (hideTimer) {
+          clearTimeout(hideTimer);
+          hideTimer = null;
+        }
+      });
+      popover.addEventListener('mouseleave', function () {
+        pointerInPopover = false;
+        scheduleHide();
+      });
+      popover.addEventListener('click', function (ev) {
+        var clickedLink = ev.target && ev.target.closest ? ev.target.closest('a') : null;
+        if (clickedLink) hidePopover();
+      });
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && activeLink) {
+          hidePopover();
+        }
+      });
+      window.addEventListener(
+        'scroll',
+        function () {
+          if (activeLink && !pointerInPopover) {
+            hidePopover();
+          }
+        },
+        { passive: true }
+      );
     })();
   </script>
 </BaseLayout>
