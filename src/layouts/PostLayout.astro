@@ -4,7 +4,7 @@ import BaseLayout from './BaseLayout.astro';
 import SidebarToc from '../components/SidebarToc.astro';
 import { ui, type CollectionKey, type Locale } from '../config/site';
 import { formatDate, getPublishedEntries, type WritingEntry } from '../utils/content';
-import { localePath } from '../utils/paths';
+import { localePath, withBase } from '../utils/paths';
 
 interface Props {
   item: WritingEntry;
@@ -22,10 +22,11 @@ const {
   headings = [],
 } = Astro.props;
 
-const { title, description, date, updatedDate } = item.entry.data;
+const { title, description, date, updatedDate, pdf } = item.entry.data;
 const t = ui[lang];
 const siblingItems = await getPublishedEntries(collection, lang);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const pdfHref = pdf ? (pdf.startsWith('http') ? pdf : withBase(pdf)) : null;
 ---
 
 <BaseLayout
@@ -60,6 +61,18 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
               </span>
             )
           }
+          {
+            pdfHref && (
+              <a
+                class="post-pdf-link"
+                href={pdfHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                [PDF]
+              </a>
+            )
+          }
         </div>
       </header>
 
@@ -83,4 +96,33 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
       </div>
     </article>
   </div>
+
+  <button
+    class="back-to-top"
+    type="button"
+    data-back-to-top
+    aria-label={lang === 'zh' ? '回到顶部' : 'Back to top'}
+    title={lang === 'zh' ? '回到顶部' : 'Back to top'}
+  >
+    &uarr;
+  </button>
+
+  <script is:inline>
+    (function () {
+      var btn = document.querySelector('[data-back-to-top]');
+      if (!btn) return;
+      function update() {
+        if (window.scrollY > 480) {
+          btn.classList.add('is-visible');
+        } else {
+          btn.classList.remove('is-visible');
+        }
+      }
+      window.addEventListener('scroll', update, { passive: true });
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      update();
+    })();
+  </script>
 </BaseLayout>

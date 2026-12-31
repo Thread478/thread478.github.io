@@ -10,6 +10,7 @@ const writingSchema = z.object({
   date: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),
   tags: z.array(z.string()).default([]),
+  pdf: z.string().optional(),
   draft: z.boolean().default(false),
 });
 

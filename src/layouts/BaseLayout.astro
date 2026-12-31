@@ -7,7 +7,7 @@ import 'katex/dist/katex.min.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig, type Locale } from '../config/site';
-import { withBase } from '../utils/paths';
+import { localePath, withBase } from '../utils/paths';
 import '../styles/global.css';
 
 interface Props {
@@ -35,7 +35,7 @@ const pageTitle = title ? `${title} — ${profile.name}` : profile.name;
 const pageDescription = description || profile.bio;
 const htmlLang = lang === 'zh' ? 'zh-CN' : 'en';
 const bgDarkUrl = withBase('/bg.jpg');
-const bgLightUrl = withBase('/bg-light.png?v=2');
+const bgLightUrl = withBase('/bg-light.webp');
 const faviconUrl = withBase('/favicon.png?v=2');
 ---
 
@@ -97,6 +97,12 @@ const faviconUrl = withBase('/favicon.png?v=2');
     />
     <link rel="icon" type="image/png" href={faviconUrl} />
     <link rel="apple-touch-icon" href={faviconUrl} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={profile.name}
+      href={localePath(lang, '/rss.xml')}
+    />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />

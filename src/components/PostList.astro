@@ -1,7 +1,7 @@
 ---
 import { ui, type CollectionKey, type Locale } from '../config/site';
 import { formatDate, type WritingEntry } from '../utils/content';
-import { localePath } from '../utils/paths';
+import { localePath, withBase } from '../utils/paths';
 
 interface Props {
   items: WritingEntry[];
@@ -43,6 +43,20 @@ const sortedYears = Object.keys(groupedByYear).sort((a, b) => Number(b) - Number
                   >
                     {item.entry.data.title}
                   </a>
+                  {item.entry.data.pdf && (
+                    <a
+                      class="entry-pdf-link"
+                      href={
+                        item.entry.data.pdf.startsWith('http')
+                          ? item.entry.data.pdf
+                          : withBase(item.entry.data.pdf)
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      [PDF]
+                    </a>
+                  )}
                 </div>
               </li>
             ))}

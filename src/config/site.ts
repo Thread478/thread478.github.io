@@ -12,7 +12,7 @@ export interface ResearchPaper {
 export const siteConfig = {
   author: 'Thread478',
   siteUrl: 'https://thread478.github.io',
-  email: 'your-email@example.com',
+  email: 'chenxitu505@gmail.com',
   github: 'https://github.com/Thread478',
 
   profile: {
@@ -39,7 +39,7 @@ export const siteConfig = {
 
   socials: [
     { label: 'GitHub', href: 'https://github.com/Thread478' },
-    { label: 'Email', href: 'mailto:your-email@example.com' },
+    { label: 'Email', href: 'mailto:chenxitu505@gmail.com' },
   ],
 };
 
