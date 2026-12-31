@@ -1,7 +1,10 @@
 const ENV_PREFIX =
-  '(?:定义|引理|命题|定理|推论|Definition|Lemma|Proposition|Theorem|Corollary)';
+  '(?:定义|引理|命题|定理|推论|注|例|Definition|Lemma|Proposition|Theorem|Corollary|Remark|Example)';
+const REF_PREFIX =
+  '(?:定义|引理|命题|定理|推论|注|例|Definitions?|Lemmas?|Propositions?|Theorems?|Corollar(?:y|ies)|Remarks?|Examples?)';
 const DECL_REGEX = new RegExp(`^${ENV_PREFIX}\\s+([0-9]+(?:\\.[0-9]+)*)`);
-const REF_REGEX = new RegExp(`${ENV_PREFIX}(\\s*)([0-9]+(?:\\.[0-9]+)*)`, 'g');
+const REF_REGEX = new RegExp(`${REF_PREFIX}(\\s*)([0-9]+(?:\\.[0-9]+)*)`, 'g');
+const CHAINED_AND_REGEX = /^((?:\([0-9a-zA-Z]+\))?\s+and\s+)([0-9]+(?:\.[0-9]+)*)/;
 
 const SKIP_TAGS = new Set(['a', 'code', 'pre', 'script', 'style', 'svg', 'math']);
 
@@ -113,6 +116,28 @@ export default function rehypeMathRefs() {
 
             lastIndex = match.index + fullMatch.length;
             replaced = true;
+
+            // Handle chained English plural references like "Lemmas 2.3(3) and 2.2(2)" or "Theorems 3.1 and 3.2"
+            const rest = child.value.slice(lastIndex);
+            const chained = rest.match(CHAINED_AND_REGEX);
+            if (chained) {
+              const num2 = chained[2];
+              const id2 = makeRefId(num2);
+              if (knownIds.has(id2)) {
+                nextChildren.push({ type: 'text', value: chained[1] });
+                nextChildren.push({
+                  type: 'element',
+                  tagName: 'a',
+                  properties: {
+                    href: `#${id2}`,
+                    className: ['math-ref'],
+                  },
+                  children: [{ type: 'text', value: num2 }],
+                });
+                lastIndex += chained[0].length;
+                REF_REGEX.lastIndex = lastIndex;
+              }
+            }
           }
 
           if (replaced) {
